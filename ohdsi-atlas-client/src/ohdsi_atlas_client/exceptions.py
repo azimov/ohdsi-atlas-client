@@ -93,7 +93,3 @@ class ConflictError(WebApiError):
 
 class ServerError(WebApiError):
     """WebAPI returned a 5xx response."""
-
-
-class BundleError(OhdsiAtlasClientError):
-    """A cohort definition set bundle is malformed or cannot be imported."""

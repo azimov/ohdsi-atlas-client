@@ -191,7 +191,7 @@ These were observed on the reference stack and are handled or documented:
 | `GET /notifications` may return 500 | The notification resource passes the error through. |
 | Anonymous access returns 200 with empty data | Check `whoami()` and permissions. |
 | Concept-set and cohort concept-set ZIP exports can be slow (tens of seconds) | Use the typed exports with a longer timeout when needed. |
-| No native cohort definition set | Client-side bundle; see [cohort-sets.md](cohort-sets.md). |
+| No native cohort definition set | R builds the CohortGenerator data frame with `getCohortDefinitionSetFromAtlas()`. |
 | `/conceptset/exportlist` uses `+`-joined IDs | `export_list_zip()` builds the separator. |
 | DDL endpoints return `text/plain`, not JSON | DDL methods send `Accept: text/plain`. |
 | `/sqlrender/translate` uses `resultSchema`? | It returns `targetSQL`; use the typed method. |

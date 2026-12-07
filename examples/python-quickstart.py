@@ -39,13 +39,6 @@ def main() -> None:
     demo = atlas.cohorts.get(1)
     print("Demo cohort:", demo.name, "concept sets:", len(demo.expression.get("ConceptSets", [])))
 
-    plan = atlas.cohort_sets.import_(
-        atlas.cohort_sets.export([1], path="/tmp/ohdsi-atlas-client-demo-set.zip"),
-        on_conflict="rename",
-        dry_run=True,
-    )
-    print("Cohort-set dry run:", len(plan.created_cohorts), "cohorts would be created")
-
 
 if __name__ == "__main__":
     main()

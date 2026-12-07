@@ -1,6 +1,10 @@
 # ohdsi-atlas-client
 
-Modern Python client for **OHDSI ATLAS 3.0** and **WebAPI 3.0**.
+[![PyPI](https://img.shields.io/badge/PyPI-ohdsi--atlas--client-blue)](https://pypi.org/project/ohdsi-atlas-client/)
+[![Python](https://github.com/OHDSI/OhdsiAtlasClient/actions/workflows/python-ci.yml/badge.svg)](https://github.com/OHDSI/OhdsiAtlasClient/actions/workflows/python-ci.yml)
+
+Python client for **OHDSI ATLAS 3.0** and **WebAPI 3.0**, part of the
+[OhdsiAtlasClient](https://github.com/OHDSI/OhdsiAtlasClient) repository.
 
 ```bash
 pip install ohdsi-atlas-client
@@ -65,17 +69,9 @@ cohort = atlas.cohorts.create("From Circepy", expression)
 
 ## Cohort definition sets
 
-```python
-# Export every readable cohort and its embedded concept sets.
-atlas.cohort_sets.export(path="my-cohorts.zip")
-
-# Import into another ATLAS instance. Conflict policy: error | skip | rename | update.
-result = atlas.cohort_sets.import_("my-cohorts.zip", on_conflict="rename")
-print(result.created_cohorts)
-```
-
-The bundle format is documented in the repository's `docs/cohort-sets.md` and
-is shared byte-for-byte (schema-wise) with the R package `OhdsiAtlasClient`.
+Cohort set handling is not implemented in the Python client. The R package
+returns a `cohortDefinitionSet` for
+[CohortGenerator](https://ohdsi.github.io/CohortGenerator/); please use that.
 
 ## All endpoints
 

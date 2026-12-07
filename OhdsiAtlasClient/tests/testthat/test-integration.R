@@ -50,10 +50,15 @@ test_that("live ATLAS 3.0 workflows", {
   sql <- atlas$cohorts$sql(atlas$cohorts$expression(cohort$id))
   expect_true(grepl("CONCEPT", toupper(sql)))
 
-  bundle <- atlas$cohortSets$export(1)
-  expect_true(length(bundle$cohorts) >= 1)
-  plan <- atlas$cohortSets$import(bundle, onConflict = "rename", dryRun = TRUE)
-  expect_true(length(plan$createdCohorts) >= 1)
+  # Cohort definition set for CohortGenerator: rendered SQL, no placeholders.
+  cohortDefinitionSet <- getCohortDefinitionSetFromAtlas(
+    atlas,
+    cohortIds = 1,
+    cdmDatabaseSchema = "cdm",
+    targetDialect = "postgresql"
+  )
+  expect_equal(nrow(cohortDefinitionSet), 1)
+  expect_false(grepl("@cdm_database_schema", cohortDefinitionSet$sql, fixed = TRUE))
 
   # DDL endpoints return SQL text and need the text Accept header.
   resultsDdl <- atlas$ddl$results(dialect = "postgresql", schema = "results")

@@ -226,7 +226,8 @@ fakeWebApi <- local({
       return(respond(500L, list(message = "boom")))
     }
 
-    for (route in routes) {
+    # Later registrations win, so a test can override the defaults.
+    for (route in rev(routes)) {
       if (grepl(route$pattern, path)) {
         return(route$handler(path = path, query = query, request = request))
       }

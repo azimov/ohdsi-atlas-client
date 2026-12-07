@@ -28,6 +28,11 @@ print(counts[[1]]$values)
 demo <- atlas$cohorts$get(1)
 cat("Demo cohort:", demo$name, "concept sets:", length(demo$expression$ConceptSets), "\n")
 
-bundle <- atlas$cohortSets$export(c(1), path = tempfile(fileext = ".zip"))
-plan <- atlas$cohortSets$import(bundle, onConflict = "rename", dryRun = TRUE)
-cat("Cohort-set dry run:", length(plan$createdCohorts), "cohorts would be created\n")
+# The cohortDefinitionSet data frame CohortGenerator consumes.
+cohortDefinitionSet <- getCohortDefinitionSetFromAtlas(
+  atlas,
+  cohortIds = 1,
+  cdmDatabaseSchema = "cdm",
+  targetDialect = "postgresql"
+)
+cat("Cohort definition set:", nrow(cohortDefinitionSet), "cohort(s)\n")

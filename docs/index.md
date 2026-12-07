@@ -27,7 +27,7 @@ WebAPI 3.0, and authenticate with personal API keys.
 | Call an endpoint that has no typed method | [Endpoint coverage](endpoints.md) |
 | Set up or store an API key | [Authentication](authentication.md) |
 | Configure one database with several CDMs | [Database and CDM configuration](configuration.md) |
-| Move cohorts between servers | [Cohort definition sets](cohort-sets.md) |
+| Generate cohorts with CohortGenerator | [Recipes](recipes.md#generating-cohorts-with-cohortgenerator-r) |
 | Understand why the design is what it is | [Architecture](architecture.md) |
 | Understand a puzzling server response | [Troubleshooting](troubleshooting.md) |
 

@@ -29,7 +29,6 @@ OhdsiAtlasClient <- R6::R6Class(
     concepts = NULL,
     conceptSets = NULL,
     cohorts = NULL,
-    cohortSets = NULL,
     cdmResults = NULL,
     jobs = NULL,
     cohortCharacterizations = NULL,
@@ -87,7 +86,6 @@ OhdsiAtlasClient <- R6::R6Class(
       self$concepts <- OhdsiAtlasClientConcepts$new(self)
       self$conceptSets <- OhdsiAtlasClientConceptSets$new(self)
       self$cohorts <- OhdsiAtlasClientCohorts$new(self)
-      self$cohortSets <- OhdsiAtlasClientCohortSets$new(self)
       self$cdmResults <- OhdsiAtlasClientCdmResults$new(self)
       self$jobs <- OhdsiAtlasClientJobs$new(self)
       self$cohortCharacterizations <- OhdsiAtlasClientAnalyses$new(

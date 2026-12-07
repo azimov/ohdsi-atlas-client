@@ -30,7 +30,6 @@ nav:
   - Guides:
       - Authentication: authentication.md
       - Database and CDM configuration: configuration.md
-      - Cohort definition sets: cohort-sets.md
       - "R: migrating from ROhdsiWebApi": migrating-from-rohdsiwebapi.md
   - Reference:
       - API reference (generated): reference.md

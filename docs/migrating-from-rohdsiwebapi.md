@@ -229,27 +229,31 @@ job <- atlas$jobs$wait(job, timeout = 600)
 
 `ROhdsiWebApi::exportCohortDefinitionSet()` returned a tibble of
 `atlasId, cohortId, cohortName, sql, json, logicDescription, generateStats`.
-OhdsiAtlasClient uses a portable **bundle** (cohorts + embedded concept sets + SHA-256
-digest) that can also be imported into another instance:
+OhdsiAtlasClient returns the `cohortDefinitionSet` that
+[CohortGenerator](https://ohdsi.github.io/CohortGenerator/) defines, so the
+result drops straight into `generateCohortSet()`:
 
 ```r
-bundle <- atlas$cohortSets$export(c(1, 2), path = "my-cohorts.json")
-result <- atlas$cohortSets$import("my-cohorts.json", onConflict = "rename")
-```
-
-If you need the old tibble shape, build it from the bundle:
-
-```r
-bundle <- atlas$cohortSets$export(ids = c(1, 2))
-cohortDefinitionSet <- data.frame(
-  atlasId    = vapply(bundle$cohorts, function(x) x$id, numeric(1)),
-  cohortId   = vapply(bundle$cohorts, function(x) x$id, numeric(1)),
-  cohortName = vapply(bundle$cohorts, function(x) x$name, character(1))
+cohortDefinitionSet <- getCohortDefinitionSetFromAtlas(
+  atlas,
+  cohortIds = c(1, 2),
+  cdmDatabaseSchema = "cdm",
+  vocabularyDatabaseSchema = "vocab",
+  resultsDatabaseSchema = "results",
+  targetDialect = "postgresql"
 )
 ```
 
-See `vignette("ohdsi_atlas_client", package = "OhdsiAtlasClient")` and the "Cohort definition sets"
-article for the full format.
+| ROhdsiWebApi | OhdsiAtlasClient |
+|---|---|
+| `exportCohortDefinitionSet(baseUrl, ids)` | `getCohortDefinitionSetFromAtlas(atlas, cohortIds = ids, cdmDatabaseSchema = ...)` |
+| `insertCohortDefinitionSetInPackage(...)` | `cohortDefinitionSetInPackage(cohortDefinitionSet, packageDirectory)` |
+
+One difference worth knowing: ATLAS returns cohort SQL as a *template*
+containing `@cdm_database_schema`-style placeholders, and CohortGenerator runs
+that column unchanged. The helper renders and translates it for the schemas and
+dialect you pass; leaving out `cdmDatabaseSchema` is an error rather than a
+silently empty cohort.
 
 ## Analyses: estimation, prediction, characterization, incidence rates
 
@@ -270,12 +274,14 @@ article for the full format.
 
 | ROhdsiWebApi | OhdsiAtlasClient |
 |---|---|
-| `insertCohortDefinitionInPackage(...)` | `atlas$cohorts$export(...)` + `CohortGenerator::createCohortDefinitionSet()` |
-| `insertCohortDefinitionSetInPackage(...)` | same, from a bundle |
+| `insertCohortDefinitionInPackage(...)` | `cohortDefinitionSetInPackage(cohortDefinitionSet, packageDirectory)` |
+| `insertCohortDefinitionSetInPackage(...)` | `cohortDefinitionSetInPackage(cohortDefinitionSet, packageDirectory)` |
 
-These write `inst/sql/sql_server` + `cohorts.csv` layouts used by
-`CohortGenerator`. OhdsiAtlasClient gives you the JSON and SQL; use
-`CohortGenerator` / `ResultModelManager` helpers to lay out the package.
+`cohortDefinitionSetInPackage()` writes the same layout
+`insertCohortDefinitionSetInPackage()` did: `inst/settings/CohortsToCreate.csv`,
+`inst/cohorts/<cohortId>.json`, `inst/sql/sql_server/<cohortId>.sql`, the cohort
+table DDL, and `R/CreateCohorts.R`. The one difference is that the SQL is
+already rendered and translated, so it runs as written.
 
 ## Nothing maps cleanly
 
@@ -356,7 +362,7 @@ hand-rolled polling loop.
    to camelCase.
 6. Replace `resolveConceptSet()` with `concepts$resolve()` and check whether
    you actually wanted expanded rows (`conceptSets$items()`).
-7. Replace `exportCohortDefinitionSet()` with `cohortSets$export()`.
+7. Replace `exportCohortDefinitionSet()` with `getCohortDefinitionSetFromAtlas()`.
 8. Replace manual polling with `jobs$wait()`.
 9. Remove estimation/prediction calls; they have no WebAPI 3.0 equivalent.
 10. Re-run in a test instance before pointing at production.

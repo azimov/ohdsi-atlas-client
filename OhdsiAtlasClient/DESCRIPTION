@@ -26,17 +26,17 @@ Imports:
     jsonlite,
     R6,
     rlang,
-    tools,
     yaml,
-    utils,
-    zip
+    utils
 Suggests:
     askpass,
+    CohortGenerator (>= 1.0.0),
     DatabaseConnector,
     covr,
     keyring,
     knitr,
     rmarkdown,
+    SqlRender,
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3
@@ -44,4 +44,6 @@ Roxygen: list(markdown = TRUE)
 URL: https://github.com/OHDSI/OhdsiAtlasClient
 BugReports: https://github.com/OHDSI/OhdsiAtlasClient/issues
 VignetteBuilder: knitr
+Remotes:
+    ohdsi/CohortGenerator
 Config/roxygen2/version: 8.1.1

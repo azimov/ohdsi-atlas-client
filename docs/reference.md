@@ -1,7 +1,7 @@
 
 ## Helpers outside the resource namespaces
 
-Connection, configuration, and bundle helpers are module-level functions rather than resource methods.
+Connection, configuration, and CohortGenerator helpers are module-level functions rather than resource methods.
 
 | Purpose | Python | R |
 |---|---|---|
@@ -25,10 +25,8 @@ Connection, configuration, and bundle helpers are module-level functions rather 
 | Any WebAPI operation | `atlas.call(operation_id, ...)` | `atlas$call(operationId, ...)` |
 | Any WebAPI path | `atlas.request(method, path, ...)` | `atlas$request(method, path, ...)` |
 | Endpoint catalog | `atlas.endpoints / atlas.endpoints.find()` | `atlas$endpoints()` |
-| Build a cohort-set bundle | `CohortSetBundle.from_cohorts()` | `ohdsiAtlasClientBundleFromCohorts()` |
-| Save a bundle | `atlas.cohort_sets.export(path=...)` | `ohdsiAtlasClientBundleSave()` |
-| Load a bundle | `CohortSetBundle.load(path)` | `ohdsiAtlasClientBundleLoad()` |
-| Validate a bundle | `bundle.validate()` | `ohdsiAtlasClientBundleValidate()` |
+| cohortDefinitionSet for CohortGenerator | `_not available_` | `getCohortDefinitionSetFromAtlas(atlas, ids, ...)` |
+| Write CohortGenerator package layout | `_not available_` | `cohortDefinitionSetInPackage(cds, dir)` |
 
 # API reference
 
@@ -130,7 +128,7 @@ Python: `atlas.cohorts.<method>` &nbsp;&nbsp; R: `atlas$cohorts$<method>`
 | `delete` | `delete(cohort_id)` | `delete(cohortId)` |
 | `copy` | `copy(cohort_id)` | `copy(cohortId)` |
 | `exists` | `exists(name, *cohort_id)` | `exists(name, cohortId = 0)` |
-| `sql` | `sql(expression, options)` | `sql(expression, options = NULL)` |
+| `sql` | `sql(expression, options)` | `sql(expression, options = NULL, generateStats = NULL)` |
 | `check` | `check(expression, *v2)` | `check(expression, v2 = FALSE)` |
 | `generate` | `generate(cohort_id, source_key, *demographic)` | `generate(cohortId, sourceKey, demographic = FALSE)` |
 | `cancel` | `cancel(cohort_id, source_key)` | `cancel(cohortId, sourceKey)` |
@@ -147,16 +145,6 @@ Python: `atlas.cohorts.<method>` &nbsp;&nbsp; R: `atlas$cohorts$<method>`
 | `by_tags` | `by_tags(tags)` | `byTags(tags)` |
 | `assign_tag` | `assign_tag(cohort_id, tag_id)` | `assignTag(cohortId, tagId)` |
 | `unassign_tag` | `unassign_tag(cohort_id, tag_id)` | `unassignTag(cohortId, tagId)` |
-
-## `cohortSets`
-
-Python: `atlas.cohortSets.<method>` &nbsp;&nbsp; R: `atlas$cohortSets$<method>`
-
-| Operation | Python | R |
-|---|---|---|
-| `export` | `export(cohort_ids, *path, *include_concept_sets)` | `export(cohortIds = NULL, path = NULL, includeConceptSets = TRUE)` |
-| `import_` | `import_(bundle, *on_conflict, *dry_run)` | `import(bundle, onConflict = "rename", dryRun = FALSE)` |
-| `validate` | `validate(bundle)` | `validate(bundle)` |
 
 ## `cdmResults`
 
@@ -358,7 +346,6 @@ Python: `atlas.statistic.<method>` &nbsp;&nbsp; R: `atlas$statistic$<method>`
 | `concepts` | 19 | 15 | Python only |
 | `conceptSets` | 25 | 20 | Python only |
 | `cohorts` | 26 | 24 | Python only |
-| `cohortSets` | 3 | 3 | exact |
 | `cdmResults` | 7 | 7 | exact |
 | `jobs` | 6 | 4 | Python only |
 | `cohortCharacterizations` | 24 | 22 | Python only |
@@ -374,7 +361,7 @@ Python: `atlas.statistic.<method>` &nbsp;&nbsp; R: `atlas$statistic$<method>`
 | `evidence` | 7 | 6 | Python only |
 | `statistic` | 2 | 2 | exact |
 
-**Total:** 178 Python methods, 155 R methods.
+**Total:** 175 Python methods, 152 R methods.
 
 ## Where the two clients differ
 

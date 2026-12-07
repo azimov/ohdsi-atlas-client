@@ -38,7 +38,6 @@ RESOURCES: list[tuple[str, str, str]] = [
     ("ConceptsResource", "OhdsiAtlasClientConcepts", "concepts"),
     ("ConceptSetsResource", "OhdsiAtlasClientConceptSets", "conceptSets"),
     ("CohortsResource", "OhdsiAtlasClientCohorts", "cohorts"),
-    ("CohortSetsResource", "OhdsiAtlasClientCohortSets", "cohortSets"),
     ("CdmResultsResource", "OhdsiAtlasClientCdmResults", "cdmResults"),
     ("JobsResource", "OhdsiAtlasClientJobs", "jobs"),
     ("AnalysesResource", "OhdsiAtlasClientAnalyses", "cohortCharacterizations/pathways/reusable"),
@@ -60,7 +59,7 @@ PRIVATE_R = {
     "initialize", "formatPath", "require", "namedById",
     "expressionPayload", "itemRows", "parseCohort",
 }
-PRIVATE_PY = {"build_bundle", "make_entry", "make_concept_set_entry"}
+PRIVATE_PY: set[str] = set()
 
 # Python uses a trailing underscore where the name would shadow a keyword
 # (``import_``), or one name covers what R splits into two methods. These are
@@ -159,10 +158,8 @@ HELPERS: list[tuple[str, str, str]] = [
     ("Any WebAPI operation", "atlas.call(operation_id, ...)", "atlas$call(operationId, ...)"),
     ("Any WebAPI path", "atlas.request(method, path, ...)", "atlas$request(method, path, ...)"),
     ("Endpoint catalog", "atlas.endpoints / atlas.endpoints.find()", "atlas$endpoints()"),
-    ("Build a cohort-set bundle", "CohortSetBundle.from_cohorts()", "ohdsiAtlasClientBundleFromCohorts()"),
-    ("Save a bundle", "atlas.cohort_sets.export(path=...)", "ohdsiAtlasClientBundleSave()"),
-    ("Load a bundle", "CohortSetBundle.load(path)", "ohdsiAtlasClientBundleLoad()"),
-    ("Validate a bundle", "bundle.validate()", "ohdsiAtlasClientBundleValidate()"),
+    ("cohortDefinitionSet for CohortGenerator", "_not available_", "getCohortDefinitionSetFromAtlas(atlas, ids, ...)"),
+    ("Write CohortGenerator package layout", "_not available_", "cohortDefinitionSetInPackage(cds, dir)"),
 ]
 
 
@@ -295,7 +292,7 @@ def build_document() -> str:
     helpers.append("## Helpers outside the resource namespaces")
     helpers.append("")
     helpers.append(
-        "Connection, configuration, and bundle helpers are module-level "
+        "Connection, configuration, and CohortGenerator helpers are module-level "
         "functions rather than resource methods."
     )
     helpers.append("")

@@ -118,20 +118,34 @@ job <- atlas$cohorts$generate(cohort$id, "EUNOMIA")
 job <- atlas$jobs$wait(job, timeout = 600)
 ```
 
-# Cohort definition sets
+# Cohort definition sets for CohortGenerator
 
-A cohort definition set bundle contains cohort expressions and all embedded
-concept sets, with a SHA-256 integrity digest. It can be imported into another
-ATLAS instance.
+Atlas3 does not define its own cohort-set format. It builds the
+`cohortDefinitionSet` data frame that
+[`CohortGenerator`](https://ohdsi.github.io/CohortGenerator/) expects, so the
+SQL, the checksums, and the generation all stay in CohortGenerator.
 
 ```{r, eval = FALSE}
-atlas$cohortSets$export(path = "my-cohorts.json")
-result <- atlas$cohortSets$import("my-cohorts.json", onConflict = "rename")
-result$createdCohorts
+cohortDefinitionSet <- getCohortDefinitionSetFromAtlas(
+  atlas,
+  cohortIds = c(1, 2),
+  cdmDatabaseSchema = "cdm",
+  vocabularyDatabaseSchema = "vocab",
+  resultsDatabaseSchema = "results",
+  targetDialect = "postgresql"
+)
+
+CohortGenerator::generateCohortSet(
+  connectionDetails = connectionDetails,
+  cdmDatabaseSchema = "cdm",
+  cohortDatabaseSchema = "results",
+  cohortDefinitionSet = cohortDefinitionSet
+)
 ```
 
-`onConflict` is one of `"error"`, `"skip"`, `"rename"` (default), or
-`"update"`. Use `dryRun = TRUE` to see the plan without writing.
+ATLAS returns cohort SQL as a template with `@cdm_database_schema`-style
+placeholders. CohortGenerator runs that column as given, so the helper renders
+it for you and fails if you forget a schema.
 
 # Schema DDL
 

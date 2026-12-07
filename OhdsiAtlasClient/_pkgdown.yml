@@ -51,15 +51,13 @@ reference:
     contents:
       - ohdsiAtlasClientEndpoints
       - ohdsiAtlasClientCallEndpoint
-  - title: Cohort definition sets
+  - title: CohortGenerator integration
     desc: >
-      Export cohort definitions and their embedded concept sets to a portable
-      bundle, and import them into another instance.
+      Build the cohortDefinitionSet data frame that CohortGenerator consumes,
+      and save it in the layout CohortGenerator expects.
     contents:
-      - ohdsiAtlasClientBundleFromCohorts
-      - ohdsiAtlasClientBundleSave
-      - ohdsiAtlasClientBundleLoad
-      - ohdsiAtlasClientBundleValidate
+      - getCohortDefinitionSetFromAtlas
+      - cohortDefinitionSetInPackage
 
 articles:
   - title: Guides

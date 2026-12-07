@@ -10,12 +10,10 @@ from __future__ import annotations
 import os
 import tempfile
 import uuid
-from pathlib import Path
 
 import pytest
 
 from ohdsi_atlas_client import Atlas, CredentialStore
-from ohdsi_atlas_client.bundle import CohortSetBundle
 
 pytestmark = pytest.mark.integration
 
@@ -124,17 +122,6 @@ def test_cohort_crud_and_sql(client: Atlas) -> None:
         assert updated.description.startswith("updated")
     finally:
         client.cohorts.delete(cohort.id)
-
-
-def test_cohort_set_export_and_dry_run_import(client: Atlas, tmp_path: Path) -> None:
-    bundle = client.cohort_sets.export([1], path=tmp_path / "set.zip")
-    assert isinstance(bundle, CohortSetBundle)
-    assert bundle.cohorts
-    assert bundle.concept_sets
-    loaded = CohortSetBundle.load(tmp_path / "set.zip")
-    plan = client.cohort_sets.import_(loaded, on_conflict="rename", dry_run=True)
-    assert plan.dry_run
-    assert plan.created_cohorts
 
 
 def test_jobs_and_catalog(client: Atlas) -> None:

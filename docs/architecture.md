@@ -20,12 +20,11 @@
         +------------------------+------------------------+
         |                        |                        |
 +-------v--------+      +--------v--------+      +--------v--------+
-|  Resources     |      |  Bundle         |      |  Endpoint      |
-|  sources       |      |  export/import  |      |  catalog       |
-|  concepts      |      |  integrity      |      |  344 ops       |
-|  concept sets  |      |  conflicts      |      |  call()        |
+|  Resources     |      |  Config         |      |  Endpoint      |
+|  sources       |      |  ~/.config/ohdsi|      |  catalog       |
+|  concepts      |      |  database + cdm |      |  344 ops       |
+|  concept sets  |      |  ${VAR} secrets |      |  call()        |
 |  cohorts       |      +-----------------+      +----------------+
-|  cohort sets   |
 |  analyses      |
 +----------------+
 ```
@@ -39,7 +38,7 @@ src/ohdsi_atlas_client/
   credentials.py     keyring + 0600 JSON fallback
   http.py            httpx transport, retry policy, error mapping
   models.py          pydantic models for the typed resources
-  bundle.py          cohort definition set schema + import planning
+  config.py          database/CDM YAML, ${VAR} resolution, connection details
   endpoints.py       catalog loader + generic invoker
   circe.py           optional Circepy adapters and validation
   resources/         one module per resource group
@@ -56,7 +55,8 @@ R/
   ohdsiAtlasClient-credentials.R   keyring + 0600 JSON fallback
   ohdsiAtlasClient-http.R          httr2 transport, retry policy, errors
   ohdsiAtlasClient-endpoints.R     catalog loader + generic invoker
-  ohdsiAtlasClient-bundle.R        cohort definition set schema + helpers
+  ohdsiAtlasClient-config.R        database/CDM YAML + connection details
+  ohdsiAtlasClient-cohortset.R     cohortDefinitionSet for CohortGenerator
   ohdsiAtlasClient-resources.R     resource R6 classes
   ohdsiAtlasClient-utils.R         URL/version/hash helpers
 inst/extdata/endpoints.json
@@ -76,7 +76,6 @@ vignettes/
 | Missing resource | `NotFoundError` | `ohdsi_atlas_client_not_found_error` |
 | Conflict | `ConflictError` | `ohdsi_atlas_client_conflict_error` |
 | Server error | `ServerError` | `ohdsi_atlas_client_server_error` |
-| Bad bundle | `BundleError` | `ohdsi_atlas_client_bundle_error` |
 
 All HTTP errors expose the status, method, URL, and a safe server message.
 Headers and credentials are never included in exception text.
@@ -129,6 +128,7 @@ discovery gate (`>= 3.0.0`) and documented in the README.
 * **API keys only.** The clients do not implement password, JWT, OAuth, or
   browser login. A key is supplied by the caller or loaded from the credential
   store; `login()` only validates and stores that key.
-* **Client-side cohort sets.** WebAPI has no set resource; implementing the
-  bundle in both languages keeps behavior identical and avoids a server-side
-  migration.
+* **No bespoke cohort-set format.** WebAPI has no set resource. Rather than
+  invent one, the R client returns the `cohortDefinitionSet` data frame that
+  CohortGenerator defines, so rendering, checksums, and generation stay in
+  CohortGenerator. Python has no equivalent.

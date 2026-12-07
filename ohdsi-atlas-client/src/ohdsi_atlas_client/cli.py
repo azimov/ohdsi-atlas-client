@@ -11,8 +11,8 @@ Examples::
     ohdsi_atlas_client sources --url https://atlas.example.org
     ohdsi_atlas_client concepts --url ... --source EUNOMIA --query diclofenac
     ohdsi_atlas_client concept-counts --url ... --source EUNOMIA --concept 1124300
-    ohdsi_atlas_client cohort-set --url ... --export cohorts.zip
-    ohdsi_atlas_client cohort-set --url ... --import cohorts.zip --on-conflict rename
+    ohdsi_atlas_client --url ... --export cohorts.zip
+    ohdsi_atlas_client --url ... --import cohorts.zip --on-conflict rename
 """
 
 from __future__ import annotations
@@ -22,7 +22,6 @@ import getpass
 import json
 import os
 import sys
-from pathlib import Path
 from typing import Any
 
 from ._version import __version__
@@ -103,17 +102,6 @@ def build_parser() -> argparse.ArgumentParser:
     common(p_cohorts)
     p_cohorts.add_argument("--id", type=int, help="Show one cohort definition")
 
-    p_cs_export = sub.add_parser("cohort-set", help="Export or import a cohort set")
-    common(p_cs_export)
-    action = p_cs_export.add_mutually_exclusive_group(required=True)
-    action.add_argument("--export", metavar="PATH", help="Export path (.json, .zip, dir)")
-    action.add_argument("--import", dest="import_path", metavar="PATH")
-    p_cs_export.add_argument("--id", action="append", type=int, help="Cohort ID (repeatable)")
-    p_cs_export.add_argument(
-        "--on-conflict", choices=["error", "skip", "rename", "update"], default="rename"
-    )
-    p_cs_export.add_argument("--dry-run", action="store_true")
-
     p_call = sub.add_parser("call", help="Invoke a catalog endpoint")
     common(p_call)
     p_call.add_argument("operation")
@@ -168,23 +156,6 @@ def main(argv: list[str] | None = None) -> int:
                     _print(client.cohorts.get(args.id))
                 else:
                     _print(client.cohorts.list())
-            elif args.command == "cohort-set":
-                if args.export:
-                    bundle = client.cohort_sets.export(args.id, path=args.export)
-                    _print(
-                        {
-                            "path": str(Path(args.export)),
-                            "cohorts": len(bundle.cohorts),
-                            "conceptSets": len(bundle.concept_sets),
-                        }
-                    )
-                else:
-                    import_result = client.cohort_sets.import_(
-                        args.import_path,
-                        on_conflict=args.on_conflict,
-                        dry_run=args.dry_run,
-                    )
-                    _print(import_result)
             elif args.command == "call":
                 params: dict[str, Any] = {}
                 for item in args.param:

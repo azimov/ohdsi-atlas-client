@@ -1,5 +1,26 @@
 # OhdsiAtlasClient (development version)
 
+* New `getCohortDefinitionSetFromAtlas()`: returns the `cohortDefinitionSet`
+  data frame in the shape `ROhdsiWebApi::exportCohortDefinitionSet()` produced
+  (`atlasId`, `cohortId`, `cohortName`, `json`, `sql`, `logicDescription`,
+  `generateStats`) and CohortGenerator consumes. SQL is rendered and
+  translated for the schemas and dialect you pass, because CohortGenerator runs
+  the `sql` column unchanged and would silently create empty cohorts from a
+  template.
+* New `cohortDefinitionSetInPackage()`: writes the package layout
+  `ROhdsiWebApi::insertCohortDefinitionSetInPackage()` did
+  (`inst/settings/CohortsToCreate.csv`, `inst/cohorts/*.json`,
+  `inst/sql/sql_server/*.sql`, cohort table DDL, `R/CreateCohorts.R`).
+  Requires CohortGenerator.
+* CohortGenerator and SqlRender are now suggested dependencies (used by
+  `cohortDefinitionSetInPackage()` and the tests only).
+* `$cohorts$sql()` accepts `generateStats`.
+* **Breaking:** the custom cohort set bundle (`$cohortSets$*` and the
+  `ohdsiAtlasClientBundle*()` helpers) is removed; it duplicated what
+  CohortGenerator owns.
+
+# OhdsiAtlasClient (development version)
+
 * `$ddl$cdm()` is **removed**. WebAPI 3.0 has no `/ddl/cdm` endpoint (it returns
   404) and cannot emit CDM DDL. Use `CommonDataModel::writeDdl()` instead.
 * `$ddl$achilles()` now sends the parameters the server accepts (`schema`,

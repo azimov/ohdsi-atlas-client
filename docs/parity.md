@@ -40,8 +40,8 @@ Python has more convenience wrappers around endpoints that R reaches through
 | Create concept set from IDs | `atlas.concept_sets.create_from_concepts(...)` | `atlas$conceptSets$createFromConcepts(...)` |
 | Create cohort | `atlas.cohorts.create(name, expr)` | `atlas$cohorts$create(name, expr)` |
 | Generate + wait | `atlas.jobs.wait(atlas.cohorts.generate(id, src))` | `atlas$jobs$wait(atlas$cohorts$generate(id, src))` |
-| Export cohort set | `atlas.cohort_sets.export(ids, path=...)` | `atlas$cohortSets$export(ids, path = ...)` |
-| Import cohort set | `atlas.cohort_sets.import_(path)` | `atlas$cohortSets$import(path)` |
+| Cohort definition set | _not available_ | `getCohortDefinitionSetFromAtlas(atlas, ids, ...)` |
+| Write package layout | _not available_ | `cohortDefinitionSetInPackage(cds, dir)` |
 | Results DDL | `atlas.ddl.results(schema=...)` | `atlas$ddl$results(schema = ...)` |
 | Any catalog endpoint | `atlas.call(operation_id, ...)` | `atlas$call(operationId, ...)` |
 | Any raw endpoint | `atlas.request(method, path, ...)` | `atlas$request(method, path, ...)` |

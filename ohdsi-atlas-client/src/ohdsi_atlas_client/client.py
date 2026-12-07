@@ -24,7 +24,6 @@ from .resources.analyses import (
 )
 from .resources.auth import AuthResource
 from .resources.cdm_results import CdmResultsResource
-from .resources.cohort_sets import CohortSetsResource
 from .resources.cohorts import CohortsResource
 from .resources.concept_sets import ConceptSetsResource
 from .resources.concepts import ConceptsResource
@@ -119,7 +118,6 @@ class AtlasClient:
         self.concepts = ConceptsResource(self)
         self.concept_sets = ConceptSetsResource(self)
         self.cohorts = CohortsResource(self)
-        self.cohort_sets = CohortSetsResource(self)
         self.cdm_results = CdmResultsResource(self)
         self.jobs = JobsResource(self)
         self.cohort_characterizations = CohortCharacterizationsResource(self)

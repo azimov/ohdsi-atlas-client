@@ -281,9 +281,8 @@ test_that("analysis resources substitute path parameters and enforce features", 
   })
 })
 
-test_that("cohort bundle export and import round-trip through the API", {
+test_that("the CohortGenerator wrapper produces a valid definition set", {
   withFakeWebApi({
-    atlas <- fakeClient()
     fakeWebApi$register("^/WebAPI/cohortdefinition/[0-9]+$", function(path, ...) {
       id <- as.integer(sub(".*/([0-9]+)$", "\\1", path))
       fakeWebApi$respond(200L, list(
@@ -293,20 +292,51 @@ test_that("cohort bundle export and import round-trip through the API", {
         expression = jsonlite::toJSON(list(PrimaryCriteria = list()), auto_unbox = TRUE)
       ))
     })
-    bundle <- atlas$cohortSets$export(cohortIds = 1)
-    expect_equal(bundle$format, OhdsiAtlasClient:::ohdsiAtlasClientBundleFormat)
-    expect_true(length(bundle$cohorts) >= 1)
+    fakeWebApi$register("/cohortdefinition/sql$", function(...) {
+      fakeWebApi$respond(200L, list(
+        templateSql = "SELECT * FROM @cdm_database_schema.PERSON;"
+      ))
+    })
+    atlas <- fakeClient()
 
-    validated <- atlas$cohortSets$validate(bundle)
-    expect_true(is.list(validated))
+    cds <- getCohortDefinitionSetFromAtlas(
+      atlas,
+      cohortIds = c(1, 2),
+      cdmDatabaseSchema = "cdm",
+      targetDialect = "postgresql"
+    )
+    expect_s3_class(cds, "data.frame")
+    expect_true(all(c("atlasId", "cohortId", "cohortName", "json", "sql", "logicDescription") %in% names(cds)))
+    expect_equal(nrow(cds), 2)
+    # SQL must be rendered: CohortGenerator executes it verbatim.
+    expect_false(any(grepl("@cdm_database_schema", cds$sql, fixed = TRUE)))
+    expect_true(all(grepl("cdm.PERSON", cds$sql, fixed = TRUE)))
 
-    plan <- atlas$cohortSets$import(bundle, dryRun = TRUE)
-    expect_true(length(plan$createdCohorts) >= 1)
+    # JSON is a string, as CohortGenerator expects.
+    expect_type(cds$json, "character")
 
-    path <- tempfile(fileext = ".json")
-    atlas$cohortSets$export(cohortIds = c(1, 3), path = path)
-    expect_true(file.exists(path))
-    expect_error(atlas$cohortSets$import(path, onConflict = "nope"), "onConflict")
+    # Column names follow the CohortGenerator contract exactly.
+
+    # Without a schema the SQL would be an unrendered template: refuse.
+    expect_error(
+      getCohortDefinitionSetFromAtlas(atlas, cohortIds = 1),
+      class = "ohdsi_atlas_client_error"
+    )
+    # Unknown cohort IDs are reported with what is available.
+    expect_error(
+      getCohortDefinitionSetFromAtlas(atlas, cohortIds = 999, cdmDatabaseSchema = "cdm"),
+      "not found"
+    )
+    # Skipping SQL leaves the column empty.
+    noSql <- getCohortDefinitionSetFromAtlas(atlas, cohortIds = 1, generateSql = FALSE)
+    expect_true(is.na(noSql$sql))
+  })
+})
+
+test_that("all cohorts are exported when no IDs are given", {
+  withFakeWebApi({
+    atlas <- fakeClient()
+    expect_equal(nrow(getCohortDefinitionSetFromAtlas(atlas, cdmDatabaseSchema = "cdm")), 2)
   })
 })
 

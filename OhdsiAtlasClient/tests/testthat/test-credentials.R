@@ -49,5 +49,4 @@ test_that("the client can be constructed without network access", {
   expect_equal(atlas$version, "3.0.0")
   expect_equal(atlas$apiKey, "wa_1234567890abcdef_secret")
   expect_s3_class(atlas$cohorts, "OhdsiAtlasClientCohorts")
-  expect_s3_class(atlas$cohortSets, "OhdsiAtlasClientCohortSets")
 })

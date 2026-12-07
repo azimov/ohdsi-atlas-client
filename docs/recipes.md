@@ -264,33 +264,51 @@ WHERE cohort_definition_id = 1;
 
 ---
 
-## Moving cohorts between servers
+## Generating cohorts with CohortGenerator (R)
 
-### Export a set of cohorts
-
-```python
-bundle = atlas.cohort_sets.export([1, 2], path="cohorts.json")
-```
+`getCohortDefinitionSetFromAtlas()` returns the `cohortDefinitionSet` data
+frame CohortGenerator expects, so generation stays entirely in CohortGenerator.
 
 ```r
-bundle <- atlas$cohortSets$export(c(1, 2), path = "cohorts.json")
+library(OhdsiAtlasClient)
+library(CohortGenerator)
+
+atlas <- connectAtlas("https://atlas.example.org")
+cohortDefinitionSet <- getCohortDefinitionSetFromAtlas(
+  atlas,
+  cohortIds = c(1, 2),               # omit for every readable cohort
+  cdmDatabaseSchema = "cdm",
+  vocabularyDatabaseSchema = "vocab",
+  resultsDatabaseSchema = "scratch.scratch_jg",
+  targetDialect = "postgresql"
+)
+
+createCohortTables(
+  connectionDetails   = connectionDetails,
+  cohortDatabaseSchema = "scratch.scratch_jg"
+)
+
+generateCohortSet(
+  connectionDetails    = connectionDetails,
+  cdmDatabaseSchema    = "cdm",
+  cohortDatabaseSchema = "scratch.scratch_jg",
+  cohortDefinitionSet  = cohortDefinitionSet
+)
 ```
 
-### Import it somewhere else
+**Render the SQL.** ATLAS returns cohort SQL as a template containing
+`@cdm_database_schema`-style placeholders, and `generateCohortSet()` runs the
+`sql` column as given. `getCohortDefinitionSetFromAtlas()` renders it for the
+schemas you pass; leaving out `cdmDatabaseSchema` is an error rather than a
+silently empty cohort.
 
-```python
-result = atlas.cohort_sets.import_("cohorts.json", on_conflict="rename")
-print(result.created_cohorts)
-```
+To write the `inst/` layout for a package, use
+`cohortDefinitionSetInPackage(cohortDefinitionSet, packageDirectory)`. It writes
+`CohortsToCreate.csv`, the cohort JSON and SQL, the cohort table DDL, and a
+`createCohorts()` helper, then `CohortGenerator::getCohortDefinitionSet()` reads
+it back unchanged.
 
-```r
-result <- atlas$cohortSets$import("cohorts.json", onConflict = "rename")
-result$createdCohorts
-```
-
-`on_conflict` / `onConflict` is one of `error`, `skip`, `rename` (default), or
-`update`. Use `dry_run=True` / `dryRun = TRUE` to see the plan without writing.
-See [Cohort definition sets](cohort-sets.md).
+Python has no equivalent helper yet.
 
 ---
 

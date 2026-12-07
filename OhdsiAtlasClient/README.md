@@ -17,10 +17,6 @@ atlas <- connectAtlas(
   apiKey = Sys.getenv("OHDSI_ATLAS_CLIENT_API_KEY")
 )
 
-# Or store a key for later:
-# atlas <- connectAtlas("https://atlas.example.org")
-# atlas$login(Sys.getenv("OHDSI_ATLAS_CLIENT_API_KEY"))
-
 atlas$version
 vapply(atlas$sources$list(), `[[`, "", "sourceKey")
 
@@ -28,16 +24,36 @@ concepts <- atlas$concepts$search("EUNOMIA", "diclofenac", rows = 10)
 counts <- atlas$cdmResults$conceptCounts("EUNOMIA", c(1124300))
 ```
 
-## Concept sets
+## Configuration
+
+Database connections and CDM schemas live in `~/.config/ohdsi`; one file can
+hold several CDMs that share a connection.
 
 ```r
-conceptSet <- atlas$conceptSets$createFromConcepts(
-  "Diclofenac ingredients", c(1124300),
-  sourceKey = "EUNOMIA", includeDescendants = TRUE
+createSourceConfig(
+  "ccae",
+  database = list(
+    driver = "postgresql",
+    connection = list(
+      server = "${OHDSI_DB_SERVER}",
+      port = 5432,
+      user = "${OHDSI_DB_USER}",
+      password = "${OHDSI_DB_PASSWORD}"
+    )
+  ),
+  cdms = list(
+    CCAE_1 = list(cdm_database_schema = "cdm_v1",
+                  results_database_schema = "scratch.scratch_jg"),
+    CCAE_2 = list(cdm_database_schema = "cdm_v2",
+                  results_database_schema = "scratch.scratch_jg")
+  )
 )
-atlas$conceptSets$expression(conceptSet$id)
-atlas$concepts$resolve("EUNOMIA", atlas$conceptSets$expression(conceptSet$id))
+
+details <- connectionDetails("ccae", cdm = "CCAE_2")
 ```
+
+`${VAR}` placeholders are read from the process environment, then `.Renviron`,
+then `.env`. See the [configuration guide](../docs/configuration.md).
 
 ## Cohorts
 
@@ -48,53 +64,43 @@ job <- atlas$cohorts$generate(cohort$id, "EUNOMIA")
 atlas$jobs$wait(job, timeout = 600)
 ```
 
-## Cohort definition sets
+## Cohort definition sets for CohortGenerator
+
+`getCohortDefinitionSetFromAtlas()` returns the `cohortDefinitionSet` data
+frame that [CohortGenerator](https://ohdsi.github.io/CohortGenerator/) consumes,
+ready for `generateCohortSet()`:
 
 ```r
-# Export every readable cohort and its embedded concept sets.
-atlas$cohortSets$export(path = "my-cohorts.zip")
-
-# Import into another ATLAS instance.
-result <- atlas$cohortSets$import("my-cohorts.zip", onConflict = "rename")
-result$createdCohorts
+cohortDefinitionSet <- getCohortDefinitionSetFromAtlas(
+  atlas,
+  cohortIds = c(1, 2),
+  cdmDatabaseSchema = "cdm",
+  vocabularyDatabaseSchema = "vocab",
+  resultsDatabaseSchema = "results",
+  targetDialect = "postgresql"
+)
 ```
 
-The bundle format (`ohdsi-atlas-client.cohort-definition-set`, version 1.0) is shared with
-the Python package `ohdsi_atlas_client` and documented in the repository's
-`docs/cohort-sets.md`.
+ATLAS returns cohort SQL as a template with `@cdm_database_schema`-style
+placeholders, and CohortGenerator runs that column unchanged, so the helper
+renders it for the schemas you pass and fails if one is missing.
 
-## All endpoints
+## Every endpoint
+
+The typed methods cover the common resources. `call()` and `request()` reach
+the rest of the 344-operation WebAPI 3.0 catalog:
 
 ```r
-atlas$call("cohortdefinition.generateCohort", id = 1, sourceKey = "EUNOMIA")
+atlas$call("cohortdefinition.getCohortDefinitionRaw", id = 1)
 atlas$request("GET", "/cohortdefinition/1/info")
-length(atlas$endpoints())   # 344 operations from WebAPI 3.0
 ```
 
-## Authentication
+## Documentation
 
-Only personal API keys are supported. Every request sends `X-API-KEY`. There is
-no username/password or JWT login.
-
-Keys come from `connectAtlas(..., apiKey = ...)`, `OHDSI_ATLAS_CLIENT_API_KEY`, or a key
-stored by `atlas$login(...)`. `login()` validates the key against
-`/user/me` before persisting it. Keys are stored in the OS keyring when the
-optional `keyring` package is installed, otherwise in a `0600` file under
-`tools::R_user_dir("OhdsiAtlasClient")`.
-
-## Requirements
-
-* R 4.1+
-* ATLAS / WebAPI 3.0.0+ (WebAPI 2.x is rejected at discovery)
-
-## HADES and CRAN
-
-`OhdsiAtlasClient` follows OHDSI HADES conventions (roxygen documentation, testthat,
-vignette, NEWS, pkgdown-ready site, Apache 2.0). Note that HADES package
-requirements currently direct WebAPI communication through `ROhdsiWebApi`;
-this package is intended as the ATLAS 3.0 successor and should be adopted as
-such by the HADES steering group. `ROhdsiWebApi` is not on CRAN and cannot be a
-dependency of a CRAN package.
+* [Recipes](../docs/recipes.md) - task-oriented examples
+* [API reference](../docs/reference.md) - every method, both languages
+* [Migrating from ROhdsiWebApi](vignettes/migrating-from-rohdsiwebapi.Rmd)
+* [HADES compliance](extras/HADES_COMPLIANCE.md)
 
 ## License
 
