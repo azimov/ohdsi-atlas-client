@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
-# Release ohdsi-atlas-client to PyPI.
+# Tag ohdsi-atlas-client for a GitHub release.
 #
 #   scripts/release_python.sh 0.2.0
 #
-# Runs the checks, builds the distributions, validates them, and creates the
-# annotated tag that the "Publish Python package to PyPI" workflow publishes.
-# Pushing the tag is the only manual step:
+# Sets the version, runs the checks, builds and validates the distributions,
+# and creates the annotated tag. Pushing the tag gives you the tag that a
+# GitHub release needs:
 #
 #   git push origin HEAD --tags
 #
-# One-time PyPI setup (a "Pending Publisher" for the environment `pypi`) is in
+# Then Release -> Draft a new release -> choose tag python-v0.2.0 -> Publish.
+# The publish workflow uploads to PyPI and attaches the artifacts.
+#
+# One-time PyPI setup (a pending publisher for the `pypi` environment) is in
 # RELEASING.md.
 
 set -euo pipefail
@@ -73,11 +76,11 @@ cat <<MSG
 Done. Distributions are in ${PKG_DIR}/dist/:
 $(ls -1 "${PKG_DIR}/dist")
 
-Publish by pushing the tag:
+Next:
 
   git push origin HEAD --tags
 
-GitHub Actions (.github/workflows/python-release.yml) will publish to
-https://pypi.org/project/ohdsi-atlas-client/ using trusted publishing.
-To build without publishing, run the workflow manually with "dry-run" on.
+  On GitHub: Release -> Draft a new release -> tag python-v${VERSION} ->
+  Publish. The "Publish Python package to PyPI" workflow then uploads to PyPI
+  and attaches the sdist and wheel to the release.
 MSG

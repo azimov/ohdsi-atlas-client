@@ -63,17 +63,6 @@ Every endpoint has a low-level escape hatch: `atlas.call("cohortdefinition.gener
 - [Migrating from ROhdsiWebApi](docs/migrating-from-rohdsiwebapi.md)
 - R vignettes: `vignette("ohdsi_atlas_client", package = "OhdsiAtlasClient")`
 
-## Releasing
-
-```bash
-cd ohdsi-atlas-client
-python -m pip install -e ".[dev]"
-./scripts/release.sh 0.1.0      # tests, lint, build, twine check, tags python-v0.1.0
-git push origin main --tags     # GitHub Actions publishes to PyPI (trusted publishing)
-```
-
-See [`RELEASING.md`](RELEASING.md) for the one-time PyPI setup.
-
 ## License
 
 Apache License 2.0. See [`LICENSE`](LICENSE).

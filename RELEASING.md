@@ -1,12 +1,14 @@
-# Releasing the Python package
+# Releasing from GitHub
 
-`ohdsi-atlas-client` is published to PyPI by GitHub Actions using **Trusted
-Publishing**: no PyPI password or API token is stored in the repo.
+Releases are cut on GitHub. Publishing a GitHub release whose tag is
+`python-vX.Y.Z` builds `ohdsi-atlas-client`, uploads it to PyPI with **Trusted
+Publishing** (OIDC — no PyPI token is stored), and attaches the sdist and wheel
+to the release.
 
-## One-time setup (you do this once)
+## One-time setup
 
-1. **Claim the name on PyPI.** On <https://pypi.org/manage/account/publishing/>
-   add a *pending publisher*:
+1. **Pending publisher on PyPI.** <https://pypi.org/manage/account/publishing/>
+   → add:
 
    | Field | Value |
    |---|---|
@@ -16,39 +18,40 @@ Publishing**: no PyPI password or API token is stored in the repo.
    | Workflow name | `python-release.yml` |
    | Environment name | `pypi` |
 
-   (If the repo is owned by a personal account, use that owner instead.)
-   The name is checked on first publish, so nothing else is needed.
+   Until the first successful publish there is no PyPI project; the pending
+   publisher creates it.
 
-2. **Create the GitHub environment.** In the repo: *Settings → Environments →
-   New environment* → name it `pypi`. Optional: add a deployment rule so only
-   `OHDSI` maintainers can approve a release.
+2. **GitHub environment.** *Settings → Environments → New environment* → `pypi`.
+   Optional: add required reviewers so a maintainer approves each publish.
 
-3. **Protect version tags.** *Settings → Rules → Rulesets* (or branch
-   protection): restrict creation of `python-v*` tags to maintainers.
+3. **Version tag rule.** *Settings → Rules → Rulesets* → restrict creation of
+   tags matching `python-v*` to maintainers.
 
-4. **Make the badge real.** The GitHub repository must be named
-   `OhdsiAtlasClient` for the URLs in `README.md` and `pyproject.toml` to
-   resolve.
+## Release
 
-## Every release
+1. Bump the version and tag (runs tests, builds, checks, and creates
+   `python-vX.Y.Z`):
 
-```bash
-# from the repository root, on main
-scripts/release_python.sh 0.1.0
-git push origin HEAD --tags
-```
+   ```bash
+   scripts/release_python.sh 0.2.0
+   git push origin HEAD --tags
+   ```
 
-The script sets the version in `pyproject.toml` and
-`src/ohdsi_atlas_client/_version.py`, runs ruff, mypy, pytest, builds the sdist
-and wheel, runs `twine check`, smoke-tests the wheel in a fresh venv, and tags
-`python-v0.1.0`. Pushing the tag runs the `python-release.yml` workflow, which
-repeats those checks, verifies the tag matches the package version, and uploads
-to PyPI.
+2. **GitHub → Releases → Draft a new release**, choose tag `python-v0.2.0`,
+   set the title and release notes, then **Publish release**.
 
-To rehearse without publishing, run *Actions → Publish Python package to PyPI
-→ Run workflow* with **dry-run** ticked.
+3. The `Publish Python package to PyPI` workflow runs:
+   - verifies the tag matches `pyproject.toml`;
+   - runs ruff, mypy and pytest;
+   - builds, runs `twine check`, and smoke-tests the wheel;
+   - uploads to <https://pypi.org/project/ohdsi-atlas-client/>;
+   - attaches the sdist and wheel to the release.
 
-## Manual fallback (no GitHub Actions)
+A **draft** release only builds and tests. To rehearse without publishing, use
+*Actions → Publish Python package to PyPI → Run workflow* with **dry-run**
+ticked (the default); untick it to publish the current version again.
+
+## Manual fallback
 
 ```bash
 cd ohdsi-atlas-client
@@ -56,11 +59,10 @@ python -m build
 python -m twine upload dist/*
 ```
 
-`twine` prompts for `__token__` plus a PyPI API token.
+`twine` prompts for `__token__` and a PyPI API token.
 
-## Checklist before tagging
+## Before you release
 
 - [ ] `CHANGELOG.md` has an entry for the version
-- [ ] `README.md` quick start still runs (`python -c "import ohdsi_atlas_client"`)
-- [ ] `main` is green on the `Python` workflow
-- [ ] Tag is `python-vX.Y.Z` and matches `pyproject.toml`
+- [ ] `Python` workflow is green on `main`
+- [ ] The tag is `python-vX.Y.Z` and matches `pyproject.toml`

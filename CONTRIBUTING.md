@@ -86,8 +86,9 @@ docker compose -f examples/docker-compose.ohdsi_atlas_client.yml up -d
 
 ## Releasing
 
-Python: bump `ohdsi-atlas-client/pyproject.toml` and `ohdsi-atlas-client/src/ohdsi_atlas_client/_version.py`, tag
-`python-vX.Y.Z`, build with `python -m build`, publish with `twine`.
+Python: run `scripts/release_python.sh X.Y.Z` (bumps the version, runs the
+checks, builds, and tags `python-vX.Y.Z`), push the tag, then publish a GitHub
+release for that tag; CI uploads to PyPI. See [RELEASING.md](RELEASING.md).
 
 R: bump `OhdsiAtlasClient/DESCRIPTION`, run `extras/PackageMaintenance.R` (HADES
 release process), tag the version, and let CI deploy to drat; submit the tarball to
