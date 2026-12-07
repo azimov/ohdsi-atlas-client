@@ -4,7 +4,7 @@ Modern R client for **OHDSI ATLAS 3.0** and **WebAPI 3.0**.
 
 ```r
 # Not yet on CRAN; install from GitHub
-remotes::install_github("OHDSI/OhdsiAtlasClient", subdir = "OhdsiAtlasClient")
+remotes::install_github("azimov/ohdsi-atlas-client", subdir = "OhdsiAtlasClient")
 ```
 
 ## Quick start

@@ -8,18 +8,26 @@ to the release.
 ## One-time setup
 
 1. **Pending publisher on PyPI.** <https://pypi.org/manage/account/publishing/>
-   → add:
+   → add (current repository `azimov/ohdsi-atlas-client`):
 
    | Field | Value |
    |---|---|
    | PyPI project name | `ohdsi-atlas-client` |
-   | Owner | `OHDSI` |
-   | Repository name | `OhdsiAtlasClient` |
+   | Owner | `azimov` |
+   | Repository name | `ohdsi-atlas-client` |
    | Workflow name | `python-release.yml` |
    | Environment name | `pypi` |
 
    Until the first successful publish there is no PyPI project; the pending
    publisher creates it.
+
+   **Moving to `OHDSI` later.** The trusted publisher is bound to the repo
+   path, so when the repo moves, *add* a second pending publisher with Owner
+   `OHDSI` and Repository `OhdsiAtlasClient` (keep the existing one until then).
+   Also update the `azimov` URLs in `README.md`, `CITATION.cff`, `mkdocs.yml`,
+   `docs/index.md`, `OhdsiAtlasClient/DESCRIPTION`, and
+   `ohdsi-atlas-client/pyproject.toml`. GitHub redirects the old URLs, but PyPI
+   project metadata is frozen per release.
 
 2. **GitHub environment.** *Settings → Environments → New environment* → `pypi`.
    Optional: add required reviewers so a maintainer approves each publish.

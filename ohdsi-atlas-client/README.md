@@ -1,10 +1,10 @@
 # ohdsi-atlas-client
 
 [![PyPI](https://img.shields.io/badge/PyPI-ohdsi--atlas--client-blue)](https://pypi.org/project/ohdsi-atlas-client/)
-[![Python](https://github.com/OHDSI/OhdsiAtlasClient/actions/workflows/python-ci.yml/badge.svg)](https://github.com/OHDSI/OhdsiAtlasClient/actions/workflows/python-ci.yml)
+[![Python](https://github.com/azimov/ohdsi-atlas-client/actions/workflows/python-ci.yml/badge.svg)](https://github.com/azimov/ohdsi-atlas-client/actions/workflows/python-ci.yml)
 
 Python client for **OHDSI ATLAS 3.0** and **WebAPI 3.0**, part of the
-[OhdsiAtlasClient](https://github.com/OHDSI/OhdsiAtlasClient) repository.
+[OhdsiAtlasClient](https://github.com/azimov/ohdsi-atlas-client) repository.
 
 ```bash
 pip install ohdsi-atlas-client

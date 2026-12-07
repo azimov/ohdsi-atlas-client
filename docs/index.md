@@ -9,7 +9,7 @@ pip install ohdsi-atlas-client            # Python
 
 ```r
 # R: not yet on CRAN
-remotes::install_github("OHDSI/OhdsiAtlasClient", subdir = "OhdsiAtlasClient")
+remotes::install_github("azimov/ohdsi-atlas-client", subdir = "OhdsiAtlasClient")
 ```
 
 Both clients discover WebAPI from an ATLAS URL, refuse servers older than

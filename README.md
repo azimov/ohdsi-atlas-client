@@ -1,8 +1,8 @@
 # OhdsiAtlasClient
 
 [![PyPI](https://img.shields.io/badge/PyPI-ohdsi--atlas--client-blue)](https://pypi.org/project/ohdsi-atlas-client/)
-[![Python](https://github.com/OHDSI/OhdsiAtlasClient/actions/workflows/python-ci.yml/badge.svg)](https://github.com/OHDSI/OhdsiAtlasClient/actions/workflows/python-ci.yml)
-[![R-CMD-check](https://github.com/OHDSI/OhdsiAtlasClient/actions/workflows/R_CMD_check_Hades.yaml/badge.svg)](https://github.com/OHDSI/OhdsiAtlasClient/actions/workflows/R_CMD_check_Hades.yaml)
+[![Python](https://github.com/azimov/ohdsi-atlas-client/actions/workflows/python-ci.yml/badge.svg)](https://github.com/azimov/ohdsi-atlas-client/actions/workflows/python-ci.yml)
+[![R-CMD-check](https://github.com/azimov/ohdsi-atlas-client/actions/workflows/R_CMD_check_Hades.yaml/badge.svg)](https://github.com/azimov/ohdsi-atlas-client/actions/workflows/R_CMD_check_Hades.yaml)
 
 Aligned Python and R clients for **OHDSI ATLAS 3.0** and **WebAPI 3.0**. They succeed
 [`ROhdsiWebApi`](https://ohdsi.github.io/ROhdsiWebApi/) (ATLAS 2.x) for ATLAS 3.0 and later.
@@ -10,7 +10,7 @@ Aligned Python and R clients for **OHDSI ATLAS 3.0** and **WebAPI 3.0**. They su
 | | Python | R |
 |---|---|---|
 | Package | `ohdsi-atlas-client` | `OhdsiAtlasClient` |
-| Install | `pip install ohdsi-atlas-client` | `remotes::install_github("OHDSI/OhdsiAtlasClient", subdir = "OhdsiAtlasClient")` |
+| Install | `pip install ohdsi-atlas-client` | `remotes::install_github("azimov/ohdsi-atlas-client", subdir = "OhdsiAtlasClient")` |
 | Import | `from ohdsi_atlas_client import Atlas` | `library(OhdsiAtlasClient)` |
 | Source | [`ohdsi-atlas-client/`](ohdsi-atlas-client/) | [`OhdsiAtlasClient/`](OhdsiAtlasClient/) |
 
@@ -23,7 +23,7 @@ WebAPI root from any ATLAS URL, refuse servers older than 3.0, and expose the sa
 ```bash
 pip install ohdsi-atlas-client                     # Python
 pip install "ohdsi-atlas-client[circe,keyring]"    # + Circepy models, OS keyring
-remotes::install_github("OHDSI/OhdsiAtlasClient", subdir = "OhdsiAtlasClient")  # R
+remotes::install_github("azimov/ohdsi-atlas-client", subdir = "OhdsiAtlasClient")  # R
 ```
 
 ## Use

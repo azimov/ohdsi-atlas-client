@@ -1,6 +1,6 @@
 site_name: OhdsiAtlasClient
 site_description: Python and R clients for OHDSI ATLAS 3.0 and WebAPI 3.0
-repo_url: https://github.com/OHDSI/OhdsiAtlasClient
+repo_url: https://github.com/azimov/ohdsi-atlas-client
 theme:
   name: material
   features:

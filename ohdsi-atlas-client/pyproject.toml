@@ -62,12 +62,12 @@ dev = [
 docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.25"]
 
 [project.urls]
-Homepage = "https://github.com/OHDSI/OhdsiAtlasClient"
+Homepage = "https://github.com/azimov/ohdsi-atlas-client"
 Documentation = "https://ohdsi.github.io/OhdsiAtlasClient/"
-Repository = "https://github.com/OHDSI/OhdsiAtlasClient"
-Issues = "https://github.com/OHDSI/OhdsiAtlasClient/issues"
-Changelog = "https://github.com/OHDSI/OhdsiAtlasClient/blob/main/ohdsi-atlas-client/CHANGELOG.md"
-"Bug Tracker" = "https://github.com/OHDSI/OhdsiAtlasClient/issues"
+Repository = "https://github.com/azimov/ohdsi-atlas-client"
+Issues = "https://github.com/azimov/ohdsi-atlas-client/issues"
+Changelog = "https://github.com/azimov/ohdsi-atlas-client/blob/main/ohdsi-atlas-client/CHANGELOG.md"
+"Bug Tracker" = "https://github.com/azimov/ohdsi-atlas-client/issues"
 
 [project.scripts]
 ohdsi-atlas-client = "ohdsi_atlas_client.cli:main"
